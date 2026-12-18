@@ -129,6 +129,16 @@
         $host.tooltip('option', 'show', false); // no hover delay on tap
         $host.tooltip('open', event);
         $host.tooltip('option', 'show', show);
+
+        // With `track: true` jQuery UI only positions the tooltip on mousemove,
+        // which a tap never sends. Matomo's CSS keeps tooltips at -28000px
+        // until then, so place it at the tap point here.
+        var id = $(found.el).data('ui-tooltip-id');
+        var $tooltip = id ? $(document.getElementById(id)) : $();
+
+        if ($tooltip.length) {
+            $tooltip.position($.extend({}, $host.tooltip('option', 'position'), { of: event }));
+        }
     }
 
     function trackPointer(event) {

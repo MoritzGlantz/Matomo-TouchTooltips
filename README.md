@@ -16,7 +16,7 @@ Only the tooltips of the visits log, visitor profile and real-time widget change
 
 ## Requirements
 
-Matomo 5.
+Matomo 6.
 
 ## Installation
 

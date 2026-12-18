@@ -1,14 +1,14 @@
-# Plan: TouchTooltips plugin for Matomo 5
+# Plan: TouchTooltips plugin for Matomo 6
 
 Tap to show tooltips on touch devices. The first tap shows the tooltip, a second tap runs the link or action, and tapping elsewhere closes it. Mouse and keyboard behaviour stays the same.
 
-The first version of the code was tested in headless Chrome with touch emulation. The fixes below have not been tested yet, and nothing has been tested in real iOS Safari or in Matomo itself.
+0.1.0 is installed on the Matomo 6.0.1 server; there the first tap was blocked but showed no tooltip (fixed in 0.1.1, see 5. below). 0.1.1 passes the test page (below) in Chrome with scripted touch events and in Safari on the iOS Simulator; it still needs a check on a real iPhone in Matomo.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `plugin.json` | Plugin metadata. Fill in `authors`, `homepage` and `support` before the first release. |
+| `plugin.json` | Plugin metadata. Author email is left out for now. |
 | `TouchTooltips.php` | Adds the JS and stylesheet to Matomo's asset bundle. |
 | `javascripts/touchTooltips.js` | The tap behaviour. |
 | `stylesheets/touchTooltips.less` | `cursor: pointer` on touch, so iOS sends click events for the icons. |
@@ -21,10 +21,19 @@ The first version of the code was tested in headless Chrome with touch emulation
 
 1. **iOS click events for icons.** iOS Safari doesn't send `click` up to `document` from elements it doesn't treat as clickable. The stylesheet gives tooltip targets `cursor: pointer` on devices without hover.
 2. **Keyboard and assistive technology.** Clicks with `event.detail === 0` (keyboard, VoiceOver, scripts) are never blocked, even right after a touch.
-3. **Scope.** Matomo attaches the jQuery UI tooltip to every dashboard widget (`Widget.vue`, `v-tooltips`). The plugin now only handles the Live plugin's tooltip hosts: `#visitsLive` and any host whose `items` option includes `.visitorLogIconWithDetails` (set by `initializeVisitorActions()` and the real-time widget).
+3. **Scope.** Matomo attaches the jQuery UI tooltip to every dashboard widget (`Widget.vue`, `v-tooltips`; checked against Matomo 6.0.1). The plugin now only handles the Live plugin's tooltip hosts: `#visitsLive` and any host whose `items` option includes `.visitorLogIconWithDetails` (set by `initializeVisitorActions()` and the real-time widget).
 4. **Stale state.** A second tap only runs the action while the tooltip is actually open.
+5. **Off-screen tooltip (0.1.1).** The Live tooltips use `track: true`, which only positions the tooltip on `mousemove`, and Matomo's CSS parks tooltips at `-28000px`. A tap sends no `mousemove`, so the plugin now positions the tooltip at the tap point after opening it.
 
-## Test
+## Test page
+
+`test/index.html` copies the tooltip setup of the visits log, real-time widget and a dashboard widget from Matomo 6.0.1, with Matomo's own jQuery and jQuery UI.
+
+1. `test/setup.sh` downloads the libraries into `test/vendor/` (ignored by git).
+2. Serve the project folder, e.g. `python3 -m http.server 8000`, and open `http://localhost:8000/test/`.
+3. Tap through it in Safari on the iOS Simulator or an iPhone. `?test` runs scripted touch checks and prints the results in the log; `?old` loads the 0.1.0 script for comparison.
+
+## Test in Matomo
 
 1. Copy the folder to `plugins/TouchTooltips/` of a Matomo install (or unpack the zip from `scripts/build.sh`).
 2. `./console plugin:activate TouchTooltips`, then `./console core:clear-caches`.
@@ -41,8 +50,8 @@ The first version of the code was tested in headless Chrome with touch emulation
 
 One-time setup:
 
-1. Fill in the placeholders in `plugin.json`.
-2. `git init`, commit, and push to a public GitHub repository. The Matomo convention is to name it `plugin-TouchTooltips`.
+1. Optionally add an author email to `plugin.json`.
+2. `git init`, commit, and push to a public GitHub repository. Its name is `Matomo-TouchTooltips` (GitHub turns the space in "Matomo TouchTooltips" into a hyphen): `https://github.com/MoritzGlantz/Matomo-TouchTooltips`.
 3. Optionally add screenshots (`screenshots/*.png`) for the Marketplace.
 4. Submit the repository on the Matomo Marketplace developer page (https://plugins.matomo.org/developer). It adds a webhook and publishes new versions from tags.
 
