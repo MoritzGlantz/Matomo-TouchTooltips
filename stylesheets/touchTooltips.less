@@ -1,0 +1,12 @@
+/*
+ * iOS Safari only sends click events up to the document from elements it
+ * treats as clickable. A pointer cursor makes the visits log icons count,
+ * so tapping them reaches the TouchTooltips click handler.
+ */
+@media (hover: none) {
+  .visitorLogIconWithDetails,
+  #visitsLive [title],
+  .visitorLog [title] {
+    cursor: pointer;
+  }
+}

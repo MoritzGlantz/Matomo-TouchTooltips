@@ -1,0 +1,23 @@
+{
+  "name": "TouchTooltips",
+  "description": "Tap to show tooltips in the visits log and real-time widget on touch devices, including on links, without triggering the link.",
+  "version": "0.1.0",
+  "theme": false,
+  "require": {
+    "matomo": ">=5.0.0-stable,<6.0.0-b1"
+  },
+  "authors": [
+    {
+      "name": "YOUR NAME",
+      "email": "YOUR EMAIL",
+      "homepage": "YOUR HOMEPAGE"
+    }
+  ],
+  "homepage": "https://github.com/YOUR-GITHUB-USER/plugin-TouchTooltips",
+  "support": {
+    "issues": "https://github.com/YOUR-GITHUB-USER/plugin-TouchTooltips/issues",
+    "source": "https://github.com/YOUR-GITHUB-USER/plugin-TouchTooltips"
+  },
+  "license": "GPL v3+",
+  "keywords": ["tooltip", "touch", "mobile", "ios", "accessibility", "visits log"]
+}
