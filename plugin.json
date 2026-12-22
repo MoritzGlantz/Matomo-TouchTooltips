@@ -1,7 +1,7 @@
 {
   "name": "TouchTooltips",
   "description": "Tap to show tooltips in the visits log and real-time widget on touch devices, including on links, without triggering the link.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "theme": false,
   "require": {
     "matomo": ">=6.0.0-stable,<7.0.0-b1"

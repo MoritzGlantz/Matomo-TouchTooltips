@@ -2,7 +2,7 @@
 
 Tap to show tooltips on touch devices. The first tap shows the tooltip, a second tap runs the link or action, and tapping elsewhere closes it. Mouse and keyboard behaviour stays the same.
 
-0.1.0 is installed on the Matomo 6.0.1 server; there the first tap was blocked but showed no tooltip (fixed in 0.1.1, see 5. below). 0.1.1 passes the test page (below) in Chrome with scripted touch events and in Safari on the iOS Simulator; it still needs a check on a real iPhone in Matomo.
+0.1.0 is installed on the Matomo 6.0.1 server; there the first tap was blocked but showed no tooltip (fixed in 0.1.1, see 5. below). 0.1.1 worked only some of the time (fixed in 0.1.2, see 6. and 7. below). 0.1.2 passes the test page (below) in Chrome with scripted touch events and in Safari on the iOS Simulator; it still needs a check on a real iPhone in Matomo, including VoiceOver.
 
 ## Files
 
@@ -24,6 +24,8 @@ Tap to show tooltips on touch devices. The first tap shows the tooltip, a second
 3. **Scope.** Matomo attaches the jQuery UI tooltip to every dashboard widget (`Widget.vue`, `v-tooltips`; checked against Matomo 6.0.1). The plugin now only handles the Live plugin's tooltip hosts: `#visitsLive` and any host whose `items` option includes `.visitorLogIconWithDetails` (set by `initializeVisitorActions()` and the real-time widget).
 4. **Stale state.** A second tap only runs the action while the tooltip is actually open.
 5. **Off-screen tooltip (0.1.1).** The Live tooltips use `track: true`, which only positions the tooltip on `mousemove`, and Matomo's CSS parks tooltips at `-28000px`. A tap sends no `mousemove`, so the plugin now positions the tooltip at the tap point after opening it.
+6. **Missing clicks (0.1.2).** iOS Safari drops the click if the hover it emulates makes something appear. The visits log widget does this: it shows the profile link while a visit is hovered. The plugin now recognises taps from `touchend`; the click handler is only a fallback. The stylesheet always shows the profile link on touch devices, because handled taps no longer emulate a hover. When the page is busy, iOS sends a `touchend` that can't be cancelled; the plugin then handles the tap and ignores the click that may follow.
+7. **Real-time refresh (0.1.2).** Each refresh replaces all visits, even unchanged ones, which closed the tooltip and made the next tap count as a first tap. The plugin now opens the tooltip again on the new copy of the element.
 
 ## Test page
 
@@ -31,7 +33,7 @@ Tap to show tooltips on touch devices. The first tap shows the tooltip, a second
 
 1. `test/setup.sh` downloads the libraries into `test/vendor/` (ignored by git).
 2. Serve the project folder, e.g. `python3 -m http.server 8000`, and open `http://localhost:8000/test/`.
-3. Tap through it in Safari on the iOS Simulator or an iPhone. `?test` runs scripted touch checks and prints the results in the log; `?old` loads the 0.1.0 script for comparison.
+3. Tap through it in Safari on the iOS Simulator or an iPhone. `?test` runs scripted touch checks and prints the results in the log; `?refresh=3000` refreshes the real-time widget every 3 seconds; `?old=0.1.1` loads `test/vendor/touchTooltips-0.1.1.js` (a copy of that version, ignored by git) for comparison.
 
 ## Test in Matomo
 

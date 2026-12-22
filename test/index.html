@@ -24,6 +24,11 @@
   }
   body .ui-tooltip.small { font-size: 11px; padding: 3px 5px 3px 6px; }
   .ui-tooltip ul { margin: 0; padding-left: 14px; }
+
+  /* Matomo 6.0.1 live.less: the profile link of a visit appears on hover */
+  .widget .card { border-top: 1px solid #ddd; padding: 8px 0; }
+  .widget .card a.visitor-log-visitor-profile-link { display: none; }
+  .widget .card:hover a.visitor-log-visitor-profile-link { display: inline; }
 </style>
 </head>
 <body>
@@ -39,10 +44,26 @@
   </ol>
 </section>
 
+<h2>Visits log as a widget (profile link appears on hover)</h2>
+<section class="widget" id="cardHost">
+  <div class="card">
+    <a class="visitor-log-visitor-profile-link" data-visitor-id="1">View visitor profile</a>
+    <span id="cardIcon" class="visitorLogIconWithDetails"><ul><li>Browser: Firefox</li></ul></span>
+    <ol class="visitorLog actionList">
+      <li id="cardAction" class="action" title="Card action title"><div><a id="cardLink" href="#nav-card-link">Card action link</a></div></li>
+      <li class="action" title="Opens in a new tab"><div><a id="blankLink" href="?new-tab" target="_blank" rel="noreferrer noopener">New tab link</a></div></li>
+    </ol>
+  </div>
+  <div class="card">
+    <a class="visitor-log-visitor-profile-link" data-visitor-id="2">View visitor profile</a>
+    <span id="cardIcon2" class="visitorLogIconWithDetails"><ul><li>Browser: Chrome</li></ul></span> second visit
+  </div>
+</section>
+
 <h2>Real-time widget (LiveWidget.vue)</h2>
 <div>
   <ul id="visitsLive">
-    <li class="visit">
+    <li class="visit" id="vid1">
       <span id="liveIcon" class="visitorLogIconWithDetails"><ul><li>Event: Video / Play</li></ul></span>
       <a id="liveLink" href="#nav-live-link" title="Live: page title">Live visit link</a>
     </li>
@@ -73,7 +94,7 @@
   }
 
   // initializeVisitorActions() from plugins/Live/javascripts/visitorActions.js (6.0.1)
-  var elem = $('#visitorLogHost');
+  var elem = $('#visitorLogHost, #cardHost');
   elem.tooltip({
     items: '[title],.visitorLogIconWithDetails',
     track: true, show: false, hide: false,
@@ -87,14 +108,35 @@
   });
 
   // LiveWidget.vue setupListInteractions() (6.0.1)
-  var $list = $('#visitsLive');
-  $list.find('li.visit').tooltip({
-    items: '.visitorLogIconWithDetails', track: true,
-    show: { delay: 100, duration: 0 }, hide: false,
-    content: function () { return $('<ul>').html($('ul', $(this)).html()); },
-    tooltipClass: 'small'
-  });
-  $list.tooltip({ track: true, content: window.CoreHome.tooltipContent, show: { delay: 100, duration: 0 }, hide: false });
+  function setupLive() {
+    var $list = $('#visitsLive');
+    $list.find('li.visit').tooltip({
+      items: '.visitorLogIconWithDetails', track: true,
+      show: { delay: 100, duration: 0 }, hide: false,
+      content: function () { return $('<ul>').html($('ul', $(this)).html()); },
+      tooltipClass: 'small'
+    });
+    $list.tooltip({ track: true, content: window.CoreHome.tooltipContent, show: { delay: 100, duration: 0 }, hide: false });
+  }
+  setupLive();
+
+  // LiveWidget.vue parseResponse(): every refresh replaces all visits, even
+  // unchanged ones. ?refresh=3000 does so every 3 seconds.
+  var liveHtml = document.getElementById('visitsLive').innerHTML;
+  window.refreshLive = function () {
+    var list = document.getElementById('visitsLive');
+    $('li.visit', list).tooltip('destroy');
+    $(list).tooltip('destroy');
+    var doc = new DOMParser().parseFromString('<ul>' + liveHtml + '</ul>', 'text/html');
+    Array.from(doc.querySelectorAll('li.visit')).reverse().forEach(function (item) {
+      var existing = document.getElementById(item.id);
+      if (existing) { existing.remove(); }
+      list.insertBefore(item, list.firstChild);
+    });
+    setupLive();
+  };
+  var refresh = /[?&]refresh=(\d+)/.exec(location.search);
+  if (refresh) { setInterval(window.refreshLive, +refresh[1]); }
 
   // Widget.vue v-tooltips (CoreHome Tooltips.ts defaults)
   $('#widgetHost').tooltip({ track: true, content: window.CoreHome.tooltipContent, show: { delay: 700, duration: 200 }, hide: false });
@@ -111,14 +153,15 @@
 </script>
 <script>
   // Load the plugin files from the repository.
-  fetch('../stylesheets/touchTooltips.less').then(function (r) { return r.text(); }).then(function (css) {
+  fetch('../stylesheets/touchTooltips.less', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (css) {
     $('<style>').text(css).appendTo('head');
   });
 </script>
 <script>
-  // ?old loads the 0.1.0 script (test/vendor/touchTooltips-0.1.0.js) for comparison.
-  document.write('<script src="' + (/[?&]old\b/.test(location.search)
-    ? 'vendor/touchTooltips-0.1.0.js' : '../javascripts/touchTooltips.js') + '"><\/script>');
+  // ?old=0.1.1 loads test/vendor/touchTooltips-0.1.1.js for comparison.
+  var old = /[?&]old=([\d.]+)/.exec(location.search);
+  document.write('<script src="' + (old
+    ? 'vendor/touchTooltips-' + old[1] + '.js' : '../javascripts/touchTooltips.js') + '?' + Date.now() + '"><\/script>');
 </script>
 <script src="touch-tests.js"></script>
 </body>

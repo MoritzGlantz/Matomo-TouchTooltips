@@ -9,4 +9,12 @@
   .visitorLog [title] {
     cursor: pointer;
   }
+
+  /*
+   * Matomo only shows this link while the mouse is over the visit. Taps on
+   * tooltips don't emulate a hover, so always show it on touch devices.
+   */
+  .widget .card a.visitor-log-visitor-profile-link {
+    display: inline;
+  }
 }
