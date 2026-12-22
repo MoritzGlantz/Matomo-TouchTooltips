@@ -1,7 +1,7 @@
 {
   "name": "TouchTooltips",
   "description": "Tap to show tooltips in the visits log and real-time widget on touch devices, including on links, without triggering the link.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "theme": false,
   "require": {
     "matomo": ">=6.0.0-stable,<7.0.0-b1"
@@ -9,6 +9,7 @@
   "authors": [
     {
       "name": "Moritz Glantz",
+      "email": "matomo@moritzglantz.de",
       "homepage": "https://moritzglantz.de/"
     }
   ],
@@ -17,12 +18,12 @@
     "issues": "https://github.com/MoritzGlantz/Matomo-TouchTooltips/issues",
     "source": "https://github.com/MoritzGlantz/Matomo-TouchTooltips"
   },
-  "license": "GPL v3+",
+  "license": "GPL-3.0+",
   "keywords": [
     "tooltip",
     "touch",
     "mobile",
     "ios",
-    "visits log"
+    "visits-log"
   ]
 }

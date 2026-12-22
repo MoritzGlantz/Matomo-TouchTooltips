@@ -2,13 +2,13 @@
 
 Tap to show tooltips on touch devices. The first tap shows the tooltip, a second tap runs the link or action, and tapping elsewhere closes it. Mouse and keyboard behaviour stays the same.
 
-0.1.0 is installed on the Matomo 6.0.1 server; there the first tap was blocked but showed no tooltip (fixed in 0.1.1, see 5. below). 0.1.1 worked only some of the time (fixed in 0.1.2, see 6. and 7. below). 0.1.2 passes the test page (below) in Chrome with scripted touch events and in Safari on the iOS Simulator; it still needs a check on a real iPhone in Matomo, including VoiceOver.
+0.1.0 is installed on the Matomo 6.0.1 server; there the first tap was blocked but showed no tooltip (fixed in 0.1.1, see 5. below). 0.1.1 worked only some of the time (fixed in 0.1.2, see 6. and 7. below). 0.1.2 passes the test page (below) in Chrome with scripted touch events and in Safari on the iOS Simulator; it also works on a real phone in Matomo. VoiceOver is still untested.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `plugin.json` | Plugin metadata. Author email is left out for now. |
+| `plugin.json` | Plugin metadata. |
 | `TouchTooltips.php` | Adds the JS and stylesheet to Matomo's asset bundle. |
 | `javascripts/touchTooltips.js` | The tap behaviour. |
 | `stylesheets/touchTooltips.less` | `cursor: pointer` on touch, so iOS sends click events for the icons. |
@@ -52,10 +52,10 @@ Tap to show tooltips on touch devices. The first tap shows the tooltip, a second
 
 One-time setup:
 
-1. Optionally add an author email to `plugin.json`.
+1. Author email in `plugin.json` (done).
 2. `git init`, commit, and push to a public GitHub repository. Its name is `Matomo-TouchTooltips` (GitHub turns the space in "Matomo TouchTooltips" into a hyphen): `https://github.com/MoritzGlantz/Matomo-TouchTooltips`.
 3. Optionally add screenshots (`screenshots/*.png`) for the Marketplace.
-4. Submit the repository on the Matomo Marketplace developer page (https://plugins.matomo.org/developer). It adds a webhook and publishes new versions from tags.
+4. Add a webhook to the GitHub repository: payload URL `https://plugins.matomo.org/postreceive-hook`, push events only (done). The Marketplace publishes each tag pushed after that; Matomo reviews the plugin first. See https://developer.matomo.org/guides/distributing-your-plugin.
 
 For each release:
 

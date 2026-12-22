@@ -1,5 +1,9 @@
 ## Changelog
 
+### 0.1.3
+
+* Plugin details updated for the Matomo Marketplace. No changes to the tooltips.
+
 ### 0.1.2
 
 * Fix: in the visits log widget on iOS, the first tap on a visit often showed no tooltip.
